@@ -128,6 +128,7 @@ export async function setGameVariations(gameId, variations) {
     game_id: gameId,
     title: v.title || null,
     description: v.description,
+    variation_type: v.variation_type || 'other',
     sort_order: i,
   }))
   const ins = await supabase.from('game_variations').insert(rows)
@@ -157,7 +158,7 @@ export async function fetchGameFull(id) {
       *,
       categories(name),
       game_tags(tags(id, name, tag_group)),
-      game_variations(id, title, description, sort_order),
+      game_variations(id, title, description, variation_type, sort_order),
       game_adaptations(id, title, description, sort_order)
     `)
     .eq('id', id)
@@ -192,6 +193,78 @@ export async function createFeedback({ playSessionId, enjoyment, easeOfExplanati
       notes,
     })
     .select()
+    .single()
+  return { data, error }
+}
+
+export async function fetchArchivedGames() {
+  const { data, error } = await supabase
+    .from('games')
+    .select('*, categories(name)')
+    .eq('status', 'archived')
+    .order('updated_at', { ascending: false })
+  return { data, error }
+}
+
+export async function restoreGame(id) {
+  const { data, error } = await supabase
+    .from('games')
+    .update({ status: 'active' })
+    .eq('id', id)
+    .select()
+    .single()
+  return { data, error }
+}
+
+// ---------- Play sessions ----------
+export async function fetchPlaySessions(limit = 100) {
+  const { data, error } = await supabase
+    .from('play_sessions')
+    .select('*, games(id, name, categories(name))')
+    .order('played_on', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  return { data, error }
+}
+
+// ---------- Needs-review games ----------
+export async function fetchGamesNeedingReview() {
+  const { data, error } = await supabase
+    .from('games')
+    .select('*, categories(name)')
+    .or('testing_status.eq.needs_review,group_size_confidence.eq.unassessed')
+    .neq('status', 'archived')
+    .order('name', { ascending: true })
+  return { data, error }
+}
+
+// ---------- Public (anon) queries ----------
+// These work without authentication. RLS enforces that only public,
+// active games are visible.
+
+export async function fetchPublicGames() {
+  const { data, error } = await supabase
+    .from('games')
+    .select('*, categories(name), game_tags(tags(id, name, tag_group))')
+    .eq('is_public', true)
+    .eq('status', 'active')
+    .order('name', { ascending: true })
+  return { data, error }
+}
+
+export async function fetchPublicGameById(id) {
+  const { data, error } = await supabase
+    .from('games')
+    .select(`
+      *,
+      categories(name),
+      game_tags(tags(id, name, tag_group)),
+      game_variations(id, title, description, variation_type, sort_order),
+      game_adaptations(id, title, description, sort_order)
+    `)
+    .eq('id', id)
+    .eq('is_public', true)
+    .eq('status', 'active')
     .single()
   return { data, error }
 }

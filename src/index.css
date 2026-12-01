@@ -793,3 +793,372 @@ a:hover { text-decoration: underline; }
   color: var(--text);
 }
 .tag-other-row .add-row { margin-top: 0; }
+
+/* =====================================================
+   Surprise modal — dice spin, pop-in reveal
+   ===================================================== */
+@keyframes surprise-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes surprise-pop-in {
+  0%   { transform: scale(0.85); opacity: 0; }
+  60%  { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+@keyframes surprise-dice-spin {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.15); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@keyframes surprise-slide-up {
+  from { transform: translateY(8px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.surprise-backdrop {
+  animation: surprise-fade-in 0.2s ease-out;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.surprise-modal {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 28px 24px 20px;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: surprise-pop-in 2.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+}
+
+.surprise-dice {
+  font-size: 3rem;
+  line-height: 1;
+  margin-bottom: 12px;
+  animation: surprise-dice-spin 2.5s ease-out;
+  display: inline-block;
+}
+
+.surprise-revealing {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 8px 0 12px;
+}
+
+.surprise-reveal {
+  animation: surprise-slide-up 1.0s ease-out;
+}
+
+.surprise-reveal h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+
+.surprise-desc {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 10px 0;
+}
+
+.surprise-meta {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 14px 0 18px;
+}
+
+.surprise-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.surprise-close {
+  margin-top: 16px;
+  font-size: 0.8rem;
+}
+
+.search-bar {
+  margin-bottom: 12px;
+}
+.search-input {
+  width: 100%;
+  font: inherit;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+.search-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.surprise-btn {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #3b2b00;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.surprise-btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.surprise-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   Archived game preview modal
+   ===================================================== */
+.archived-modal {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: surprise-pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.archived-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.archived-modal-header h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.archived-modal-desc {
+  margin: 0;
+  color: var(--text);
+}
+
+.archived-modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.archived-modal-instructions summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--accent);
+  padding: 6px 0;
+  user-select: none;
+}
+.archived-modal-instructions p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.archived-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* =====================================================
+   Game detail footer — quiet primary action at the bottom
+   ===================================================== */
+.game-detail-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 24px;
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.record-session-btn {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.record-session-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+/* =====================================================
+   History page grouping
+   ===================================================== */
+.history-group {
+  margin-bottom: 24px;
+}
+.history-month {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 8px;
+}
+
+/* =====================================================
+   Theme picker — for games with theme variations
+   ===================================================== */
+.theme-picker {
+  background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+  border: 1px solid #ddd6fe;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.theme-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.theme-picked {
+  background: var(--surface);
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+  padding: 14px;
+  animation: surprise-pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-align: center;
+}
+
+.theme-picked-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6d28d9;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.theme-picked-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.theme-picked-desc {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.upgrade-panel {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.upgrade-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #bbf7d0;
+}
+
+.theme-picker .btn-small {
+  background: var(--surface);
+  color: #6d28d9;
+  border-color: #6d28d9;
+}
+.theme-picker .btn-small:hover {
+  background: #6d28d9;
+  color: white;
+  border-color: #6d28d9;
+}
+
+/* =====================================================
+   Public shell — used by /explore
+   ===================================================== */
+.public-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.public-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.public-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.public-nav-link {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.public-nav-link:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+.public-main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.public-footer {
+  padding: 20px 16px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+}
+.public-page h1 { margin-top: 0; }
+.public-hero { margin-bottom: 16px; }
+
+/* Danger / sharing form section — visually distinct from normal fields */
+.form-section-danger {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+.form-section-danger legend {
+  color: #92400e;
+}

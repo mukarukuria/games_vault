@@ -49,6 +49,8 @@ const BLANK = {
   energy_level: 'low',
   testing_status: 'untested',
   testing_notes: '',
+  image_url: '',
+  is_public: false,
 }
 
 // Empty row used by the variations/adaptations repeaters.
@@ -117,12 +119,18 @@ useEffect(() => {
         energy_level: data.energy_level ?? 'low',
         testing_status: data.testing_status ?? 'untested',
         testing_notes: data.testing_notes ?? '',
+        image_url: data.image_url ?? '',
+        is_public: data.is_public ?? false,
       })
       setTags((data.game_tags || []).map((gt) => gt.tags?.name).filter(Boolean))
       setVariations(
         (data.game_variations || [])
           .sort((a, b) => a.sort_order - b.sort_order)
-          .map((v) => ({ title: v.title || '', description: v.description }))
+          .map((v) => ({
+            title: v.title || '',
+            description: v.description,
+            variation_type: v.variation_type || 'other',
+          }))
       )
       setAdaptations(
         (data.game_adaptations || [])
@@ -177,6 +185,7 @@ useEffect(() => {
         grade_max: isUntested ? null : num(form.grade_max),
         difficulty: isUntested ? null : form.difficulty,
         energy_level: isUntested ? null : form.energy_level,
+        is_public: form.is_public,
     }
     const tagsToSave = isUntested ? [] : tags
     const variationsToSave = isUntested ? [] : variations.filter((v) => v.description.trim())
@@ -440,40 +449,68 @@ useEffect(() => {
 
                 {/* Variations */}
                 <fieldset className="form-section">
-                <legend>Variations</legend>
-                {variations.map((v, i) => (
+                  <legend>Variations</legend>
+                  {variations.map((v, i) => (
                     <div key={i} className="repeater-row">
-                    <input
-                        type="text" placeholder="Title (optional)" value={v.title}
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <input
+                          type="text"
+                          placeholder="Title (optional)"
+                          value={v.title}
+                          onChange={(e) => {
+                            const copy = [...variations]
+                            copy[i] = { ...copy[i], title: e.target.value }
+                            setVariations(copy)
+                          }}
+                          style={{ flex: 1 }}
+                        />
+                        <select
+                          value={v.variation_type || 'other'}
+                          onChange={(e) => {
+                            const copy = [...variations]
+                            copy[i] = { ...copy[i], variation_type: e.target.value }
+                            setVariations(copy)
+                          }}
+                          style={{ font: 'inherit', padding: '8px 10px', borderRadius: 8 }}
+                        >
+                          <option value="theme">Theme</option>
+                          <option value="playing_style">Playing style</option>
+                          {/* <option value="other">Other</option> */}
+                        </select>
+                      </div>
+                      <textarea
+                        rows={2}
+                        placeholder="Description"
+                        value={v.description}
                         onChange={(e) => {
-                        const copy = [...variations]
-                        copy[i] = { ...copy[i], title: e.target.value }
-                        setVariations(copy)
+                          const copy = [...variations]
+                          copy[i] = { ...copy[i], description: e.target.value }
+                          setVariations(copy)
                         }}
-                    />
-                    <textarea
-                        rows={2} placeholder="Description" value={v.description}
-                        onChange={(e) => {
-                        const copy = [...variations]
-                        copy[i] = { ...copy[i], description: e.target.value }
-                        setVariations(copy)
-                        }}
-                    />
-                    <button
-                        type="button" className="link-btn"
+                      />
+                      <button
+                        type="button"
+                        className="link-btn"
                         onClick={() => setVariations(variations.filter((_, j) => j !== i))}
-                    >
+                      >
                         Remove
-                    </button>
+                      </button>
                     </div>
-                ))}
-                <button
-                    type="button" className="add-row"
-                    onClick={() => setVariations([...variations, { ...BLANK_ROW }])}
-                >
+                  ))}
+                  <button
+                    type="button"
+                    className="add-row"
+                    onClick={() =>
+                      setVariations([
+                        ...variations,
+                        { title: '', description: '', variation_type: 'other' },
+                      ])
+                    }
+                  >
                     + Add variation
-                </button>
+                  </button>
                 </fieldset>
+                
 
                 {/* Adaptations */}
                 <fieldset className="form-section">
@@ -521,10 +558,22 @@ useEffect(() => {
             </div>
         )}
 
-
-
-
-        
+        <fieldset className="form-section form-section-danger">
+          <legend>Sharing</legend>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={!form.is_public}
+              onChange={(e) => set('is_public', !e.target.checked)}
+            />
+            Hide this game from visitors
+          </label>
+          <p className="muted" style={{ fontSize: '0.8rem', margin: 0 }}>
+            When this is ticked, the game is only visible to you after logging in.
+            When unticked (default), anyone can view this game at <code>/explore</code>.
+            Play history and feedback stay private either way.
+          </p>
+        </fieldset>
 
         <div className="form-actions">
           <button type="submit" disabled={saving} className="primary">

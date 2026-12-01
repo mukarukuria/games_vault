@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useAuth } from '../context/AuthContext'
 import { fetchGames } from '../lib/api'
 import GameCard from '../components/GameCard'
 import { Link, useSearchParams } from 'react-router-dom'
+import SurpriseModal from '../components/SurpriseModal'
+
+// const [searchQuery, setSearchQuery] = useState('')
+// const [surpriseGame, setSurpriseGame] = useState(null)
 
 const CATEGORIES = [
   { id: 1, name: 'Seated & Circle Games' },
@@ -41,10 +46,14 @@ export default function Library() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [searchParams] = useSearchParams()
+  const { session } = useAuth()
+  const isLoggedIn = Boolean(session)
 
   // ---- filter state ----
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [categoryId, setCategoryId] = useState(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [surpriseGame, setSurpriseGame] = useState(null)
   const [players, setPlayers] = useState('')
   const [maxMinutes, setMaxMinutes] = useState('')
   const [energy, setEnergy] = useState(null)     // 'low' | 'medium' | 'high' | null
@@ -73,6 +82,8 @@ export default function Library() {
   // ---- filter + sort ----
   const filtered = useMemo(() => {
     const out = games.filter((g) => {
+      const q = searchQuery.trim().toLowerCase()
+      if (q && !g.name.toLowerCase().includes(q)) return false
       if (favouritesOnly && !g.is_favourite) return false
       if (categoryId && g.category_id !== categoryId) return false
 
@@ -117,7 +128,7 @@ export default function Library() {
     })
 
     return out
-  }, [games, favouritesOnly, categoryId, players, maxMinutes, energy, difficulty, selectedTags, sort])
+  }, [games, favouritesOnly, categoryId, players, maxMinutes, energy, difficulty, selectedTags, sort, searchQuery])
 
   // ---- helpers ----
   function toggleTag(name) {
@@ -152,30 +163,52 @@ export default function Library() {
         <h1>Library</h1>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <p className="muted">{filtered.length} of {games.length}</p>
-        <Link to="/library/new" className="btn-small">+ New game</Link>
+        {isLoggedIn && (
+          <Link to="/library/new" className="btn-small">
+            + New game
+          </Link>
+        )}
       </div>
     </div>
 
-      <div className="filter-bar">
-        <button
-          className="filter-toggle"
-          onClick={() => setFiltersOpen((v) => !v)}
-        >
-          Filters{activeCount > 0 && <span className="filter-count">{activeCount}</span>}
-        </button>
-        {activeCount > 0 && (
-          <button className="link-btn" onClick={clearAll}>Clear all</button>
-        )}
-        <select
-          className="sort-select"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          {SORT_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
-          ))}
-        </select>
-      </div>
+      <div className="search-bar">
+  <input
+    type="search"
+    placeholder="Search games by name…"
+    value={searchQuery}
+    onChange={(e) => setSearchQuery(e.target.value)}
+    className="search-input"
+  />
+</div>
+
+<div className="filter-bar">
+  <button
+    className="filter-toggle"
+    onClick={() => setFiltersOpen((v) => !v)}
+  >
+    Filters{activeCount > 0 && <span className="filter-count">{activeCount}</span>}
+  </button>
+  {activeCount > 0 && (
+    <button className="link-btn" onClick={clearAll}>Clear all</button>
+  )}
+  {isLoggedIn && (
+  <Link to="/library/archived" className="link-btn" style={{ marginLeft: 'auto' }}>
+    📦 Archived
+  </Link>
+  )}
+  <button
+    className="surprise-btn"
+    onClick={() => {
+      if (filtered.length === 0) return
+      const pick = filtered[Math.floor(Math.random() * filtered.length)]
+      setSurpriseGame(pick)
+    }}
+    disabled={filtered.length === 0}
+    title={filtered.length === 0 ? 'No games match your filters' : 'Pick a random game'}
+  >
+    🎲 Surprise me
+  </button>
+</div>
 
       {/* On mobile this becomes a bottom sheet; on desktop it stays inline.
           Same markup; CSS does the transition. */}
@@ -327,6 +360,17 @@ export default function Library() {
             <GameCard key={game.id} game={game} />
           ))}
         </div>
+      )}
+      {surpriseGame && (
+        <SurpriseModal
+          game={surpriseGame}
+          onClose={() => setSurpriseGame(null)}
+          onReroll={() => {
+            if (filtered.length === 0) return
+            const pick = filtered[Math.floor(Math.random() * filtered.length)]
+            setSurpriseGame(pick)
+          }}
+        />
       )}
     </div>
   )

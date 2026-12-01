@@ -12,11 +12,13 @@ import ConfidenceBadge from '../components/ConfidenceBadge'
 
 export default function Dashboard() {
   const { session } = useAuth()
-
+  const isLoggedIn = Boolean(session)
   const [stats, setStats] = useState({ total: 0, favourites: 0, needsReview: 0 })
   const [recent, setRecent] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  if (!isLoggedIn) {return <Navigate to="/library" replace />}
 
   useEffect(() => {
     let cancelled = false
@@ -79,10 +81,10 @@ export default function Dashboard() {
               <div className="stat-number">{stats.favourites}</div>
               <div className="stat-label">Favourites</div>
             </Link>
-            <div className="stat-card">
+           <Link to="/review" className="stat-card">
               <div className="stat-number">{stats.needsReview}</div>
               <div className="stat-label">Need review</div>
-            </div>
+            </Link>
           </div>
 
           {/* --- Find a game CTA --- */}

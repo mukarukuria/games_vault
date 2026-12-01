@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 
 export default function AppShell({ children }) {
   const { session, signOut } = useAuth()
+  const isLoggedIn = Boolean(session)
 
   return (
     <div className="shell">
@@ -10,8 +11,17 @@ export default function AppShell({ children }) {
       <aside className="sidebar">
         <div className="sidebar-brand">Game Vault</div>
         <nav className="sidebar-nav">
-          <NavLink to="/" end className="nav-item">🏠 Home</NavLink>
+          {isLoggedIn && <NavLink to="/" className="nav-item">🏠 Home</NavLink>}
           <NavLink to="/library" className="nav-item">📚 Library</NavLink>
+          {isLoggedIn && <NavLink to="/review" className="nav-item">🔍 Review</NavLink>}
+          {isLoggedIn && <NavLink to="/history" className="nav-item">📖 History</NavLink>}
+
+          // Sign out / sign in:
+          {isLoggedIn ? (
+            <button className="link-btn sidebar-signout" onClick={signOut}>Log out</button>
+          ) : (
+            <Link to="/login" className="link-btn sidebar-signout">Log in</Link>
+          )} 
         </nav>
         {session && (
           <button className="link-btn sidebar-signout" onClick={signOut}>
@@ -29,6 +39,8 @@ export default function AppShell({ children }) {
       <nav className="tabbar">
         <NavLink to="/" end className="tab-item">🏠<span>Home</span></NavLink>
         <NavLink to="/library" className="tab-item">📚<span>Library</span></NavLink>
+        <NavLink to="/review" className="tab-item">🔍<span>Review</span></NavLink>
+        <NavLink to="/history" className="tab-item">📖<span>History</span></NavLink>
       </nav>
     </div>
   )
