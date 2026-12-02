@@ -15,6 +15,8 @@ import ConfidenceBadge from '../components/ConfidenceBadge'
 import MonthlySessionsChart from '../components/MonthlySessionsChart'
 import MostPlayedList from '../components/MostPlayedList'
 import DashboardSkeleton from '../components/DashboardSkeleton'
+// import ThemeToggle from '../components/ThemeToggle'
+
 
 
 export default function Dashboard() {
@@ -99,8 +101,11 @@ export default function Dashboard() {
       {/* <div className="dashboard-hero"><img src={heroImage} alt="" /></div> */}
 
       <div className="dashboard-header">
-        <h1>Dashboard</h1>
-        <button className="link-btn" onClick={signOut}>Log out</button>
+        <h1>Dashboard</h1>  
+          <div className="dashboard-header-actions">
+            {/* <ThemeToggle /> */}
+            <button className="link-btn" onClick={signOut}>Log out</button>
+          </div>
       </div>
 
       {error && <p className="error">Could not load dashboard: {error}</p>}
