@@ -10,6 +10,7 @@ import {
   updateGame,
 } from '../lib/api'
 import ConfidenceBadge from '../components/ConfidenceBadge'
+import Markdown from 'react-markdown'
 
 export default function GameDetail() {
   const { id } = useParams()
@@ -66,34 +67,50 @@ export default function GameDetail() {
 
       <div className="page-header">
         <h1>{game.name}</h1>
-        <div className="detail-actions">
-          <button
-            className={`star-btn ${game.is_favourite ? 'star-on' : ''} ${!isLoggedIn ? 'btn-disabled' : ''}`}
-            onClick={handleFavourite}
-            disabled={busy || !isLoggedIn}
-            aria-label={game.is_favourite ? 'Remove from favourites' : 'Add to favourites'}
-          >
-            {game.is_favourite ? '★' : '☆'}
-          </button>
-          <Link
-            to={isLoggedIn ? `/library/${id}/edit` : '/login'}
-            className={`btn-small ${!isLoggedIn ? 'btn-disabled' : ''}`}
-          >
-            Edit
-          </Link>
-          <button
-            className={`btn-small btn-danger ${!isLoggedIn ? 'btn-disabled' : ''}`}
-            onClick={handleArchive}
-            disabled={busy || !isLoggedIn}
-          >
-            Archive
-          </button>
-        </div>
+        <span className="tooltip-wrap" data-tip={!isLoggedIn ? "LOG IN" : undefined}> 
+
+          <div className="detail-actions">
+            <button
+              className={`star-btn ${game.is_favourite ? 'star-on' : ''} ${!isLoggedIn ? 'btn-disabled' : ''}`}
+              onClick={handleFavourite}
+              disabled={busy || !isLoggedIn}
+              aria-label={game.is_favourite ? 'Remove from favourites' : 'Add to favourites'}
+            >
+              {game.is_favourite ? '★' : '☆'}
+            </button>
+            <Link
+              to={isLoggedIn ? `/library/${id}/edit` : '/login'}
+              className={`btn-small ${!isLoggedIn ? 'btn-disabled' : ''}`}
+            >
+              Edit
+            </Link>
+            <button
+              className={`btn-small btn-danger ${!isLoggedIn ? 'btn-disabled' : ''}`}
+              onClick={handleArchive}
+              disabled={busy || !isLoggedIn}
+            >
+              Archive
+            </button>
+          </div>
+        </span>
+
       </div>
 
       <p className="muted">{game.categories?.name || 'Uncategorised'}</p>
 
       {game.description && <p>{game.description}</p>}
+      {game.image_url && (
+        <div className="game-image">
+          <img
+            src={game.image_url}
+            alt={`Illustration for ${game.name}`}
+            loading="lazy"
+            onError={(e) => {
+              e.target.parentElement.style.display = 'none'
+            }}
+          />
+        </div>
+      )}
 
       {game.updated_at && (
         <p className="muted" style={{ fontSize: '0.8rem' }}>
@@ -124,7 +141,9 @@ export default function GameDetail() {
       {game.instructions && (
         <>
           <h2>Instructions</h2>
-          <p style={{ whiteSpace: 'pre-wrap' }}>{game.instructions}</p>
+          <div className="instructions-body">
+            <Markdown>{game.instructions}</Markdown>
+          </div>
         </>
       )}
 

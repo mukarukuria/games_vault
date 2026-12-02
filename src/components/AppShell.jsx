@@ -1,9 +1,10 @@
-import { NavLink, Link } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export default function AppShell({ children }) {
   const { session, signOut } = useAuth()
   const isLoggedIn = Boolean(session)
+  const location = useLocation()
 
   return (
     <div className="shell">
@@ -22,7 +23,9 @@ export default function AppShell({ children }) {
           {isLoggedIn ? (
             <button className="link-btn sidebar-signout" onClick={signOut}>Log out</button>
           ) : (
-            <button className="link-btn sidebar-signout"><Link to="/login" className="link-btn sidebar-signout">Log in</Link></button>
+            <button className="link-btn sidebar-signout">
+              <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className="link-btn sidebar-signout">Log in</Link>
+            </button>
           )} 
       </aside>
 

@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import TagPicker from '../components/TagPicker'
+import Markdown from 'react-markdown'
 import {
   fetchGameFull,
   createGame,
@@ -66,7 +67,7 @@ export default function GameForm() {
   const [allTags, setAllTags] = useState([])
   const [variations, setVariations] = useState([])
   const [adaptations, setAdaptations] = useState([])
-
+  const [instructionsPreview, setInstructionsPreview] = useState(false)
   const [loading, setLoading] = useState(isEdit)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -185,6 +186,8 @@ useEffect(() => {
         grade_max: isUntested ? null : num(form.grade_max),
         difficulty: isUntested ? null : form.difficulty,
         energy_level: isUntested ? null : form.energy_level,
+        image_url: form.image_url.trim() || null,
+        instructions_format: 'markdown',
         is_public: form.is_public,
     }
     const tagsToSave = isUntested ? [] : tags
@@ -297,12 +300,49 @@ useEffect(() => {
           </label>
 
           <label className="form-label">
-            Instructions
-            <textarea
-              rows={6} value={form.instructions}
-              onChange={(e) => set('instructions', e.target.value)}
+            Image URL (optional)
+            <input
+              type="url"
+              placeholder="https://example.com/illustration.png"
+              value={form.image_url}
+              onChange={(e) => set('image_url', e.target.value)}
             />
           </label>
+
+          <div className="form-label">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>Instructions</span>
+              <button
+                type="button"
+                className="link-btn"
+                style={{ fontSize: '0.8rem' }}
+                onClick={() => setInstructionsPreview((v) => !v)}
+              >
+                {instructionsPreview ? '← Write' : 'Preview →'}
+              </button>
+            </div>
+
+            {instructionsPreview ? (
+              <div className="instructions-preview">
+                {form.instructions ? (
+                  <Markdown>{form.instructions}</Markdown>
+                ) : (
+                  <p className="muted">Nothing to preview yet.</p>
+                )}
+              </div>
+            ) : (
+              <textarea
+                rows={10}
+                value={form.instructions}
+                onChange={(e) => set('instructions', e.target.value)}
+                placeholder={`Plain text or Markdown. Example:\n1. Sit in a circle\n2. **Clap once** and turn to the next person\n3. Speed up as they improve`}
+              />
+            )}
+
+            <p className="muted" style={{ fontSize: '0.75rem', margin: '4px 0 0' }}>
+              Supports Markdown: **bold**, *italic*, numbered lists (1. item), bullet lists (- item), # headings.
+            </p>
+          </div>
         </fieldset>
 
         {/* Testing & status */}

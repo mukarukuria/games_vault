@@ -11,7 +11,7 @@ import Archived from './pages/Archived'
 import History from './pages/History'
 import Review from './pages/Review'
 // import PublicShell from './components/PublicShell'
-// import PublicExplore from './pages/PublicExplore'
+// import PublicExplore from './pages/Test'
 // import PublicGameDetail from './pages/PublicGameDetail'
 
 // Wraps every protected route in the shell + login check.
