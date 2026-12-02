@@ -682,6 +682,12 @@ a:hover { text-decoration: underline; }
 .btn-danger { color: var(--danger); }
 .btn-danger:hover { border-color: var(--danger); }
 
+.btn-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
 .star-btn {
   background: none;
   border: none;
@@ -1162,3 +1168,4 @@ a:hover { text-decoration: underline; }
 .form-section-danger legend {
   color: #92400e;
 }
+

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { formatTime, formatGroupSize, capitalise, timeAgo } from '../lib/format'
+import { useAuth } from '../context/AuthContext'
 import {
   fetchGameFull,
   setFavourite,
@@ -19,6 +20,8 @@ export default function GameDetail() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [sessionOpen, setSessionOpen] = useState(false)
+  const { session } = useAuth()
+  const isLoggedIn = Boolean(session)
 
   useEffect(() => {
     let cancelled = false
@@ -65,18 +68,23 @@ export default function GameDetail() {
         <h1>{game.name}</h1>
         <div className="detail-actions">
           <button
-            className={`star-btn ${game.is_favourite ? 'star-on' : ''}`}
+            className={`star-btn ${game.is_favourite ? 'star-on' : ''} ${!isLoggedIn ? 'btn-disabled' : ''}`}
             onClick={handleFavourite}
-            disabled={busy}
+            disabled={busy || !isLoggedIn}
             aria-label={game.is_favourite ? 'Remove from favourites' : 'Add to favourites'}
           >
             {game.is_favourite ? '★' : '☆'}
           </button>
-          <Link to={`/library/${id}/edit`} className="btn-small">Edit</Link>
+          <Link
+            to={isLoggedIn ? `/library/${id}/edit` : '/login'}
+            className={`btn-small ${!isLoggedIn ? 'btn-disabled' : ''}`}
+          >
+            Edit
+          </Link>
           <button
-            className="btn-small btn-danger"
+            className={`btn-small btn-danger ${!isLoggedIn ? 'btn-disabled' : ''}`}
             onClick={handleArchive}
-            disabled={busy}
+            disabled={busy || !isLoggedIn}
           >
             Archive
           </button>

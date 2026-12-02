@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   countGames,
@@ -17,8 +17,6 @@ export default function Dashboard() {
   const [recent, setRecent] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
-  if (!isLoggedIn) {return <Navigate to="/library" replace />}
 
   useEffect(() => {
     let cancelled = false
@@ -57,6 +55,9 @@ export default function Dashboard() {
     load()
     return () => { cancelled = true }
   }, [])
+
+  if (!isLoggedIn) {return <Navigate to="/library" replace />}
+
 
   return (
     <div className="page">

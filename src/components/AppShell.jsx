@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export default function AppShell({ children }) {
@@ -16,18 +16,14 @@ export default function AppShell({ children }) {
           {isLoggedIn && <NavLink to="/review" className="nav-item">🔍 Review</NavLink>}
           {isLoggedIn && <NavLink to="/history" className="nav-item">📖 History</NavLink>}
 
-          // Sign out / sign in:
+          
+        </nav>
+        {/* // Sign out / sign in: */}
           {isLoggedIn ? (
             <button className="link-btn sidebar-signout" onClick={signOut}>Log out</button>
           ) : (
-            <Link to="/login" className="link-btn sidebar-signout">Log in</Link>
+            <button className="link-btn sidebar-signout"><Link to="/login" className="link-btn sidebar-signout">Log in</Link></button>
           )} 
-        </nav>
-        {session && (
-          <button className="link-btn sidebar-signout" onClick={signOut}>
-            Log out
-          </button>
-        )}
       </aside>
 
       {/* Main content area — always visible */}

@@ -321,16 +321,18 @@ export default function Library() {
             ))}
 
             {/* Favourites only */}
-            <div className="filter-group">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={favouritesOnly}
-                  onChange={(e) => setFavouritesOnly(e.target.checked)}
-                />
-                Favourites only
-              </label>
-            </div>
+            {isLoggedIn && (
+              <div className="filter-group">
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={favouritesOnly}
+                    onChange={(e) => setFavouritesOnly(e.target.checked)}
+                  />
+                  Favourites only
+                </label>
+              </div>
+            )}
 
             <div className="filter-panel-footer">
               <button className="link-btn" onClick={clearAll}>Clear all</button>
