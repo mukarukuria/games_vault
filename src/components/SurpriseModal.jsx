@@ -5,6 +5,7 @@ import ConfidenceBadge from './ConfidenceBadge'
 
 export default function SurpriseModal({ game, onClose, onReroll }) {
   const [revealed, setRevealed] = useState(false)
+  const [spinKey, setSpinKey] = useState(0)
 
   // Small delay so the dice spin plays before the name appears.
   useEffect(() => {
@@ -12,10 +13,16 @@ export default function SurpriseModal({ game, onClose, onReroll }) {
     return () => clearTimeout(t)
   }, [])
 
+  const handleReroll = () => {
+    setRevealed(false)
+    setSpinKey(prev => prev + 1) // Forces CSS animation restart
+    onReroll()
+  }
+
   // Reset reveal if the game changes (reroll)
   useEffect(() => {
     setRevealed(false)
-    const t = setTimeout(() => setRevealed(true), 600)
+    const t = setTimeout(() => setRevealed(true), 1000)
     return () => clearTimeout(t)
   }, [game.id])
 
@@ -24,7 +31,7 @@ export default function SurpriseModal({ game, onClose, onReroll }) {
   return (
     <div className="modal-backdrop surprise-backdrop" onClick={onClose}>
       <div className="surprise-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="surprise-dice">🎲</div>
+        <div className="surprise-dice" key={spinKey}>🎲</div>
 
         {!revealed && (
           <p className="surprise-revealing">Choosing…</p>
@@ -49,7 +56,7 @@ export default function SurpriseModal({ game, onClose, onReroll }) {
             </div>
 
             <div className="surprise-actions">
-              <button className="btn-small" onClick={onReroll}>🎲 Spin again</button>
+              <button className="btn-small" onClick={handleReroll}>🎲 Spin again</button>
               <Link to={`/library/${game.id}`} className="filter-done" onClick={onClose}>
                 Open game
               </Link>

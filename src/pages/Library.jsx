@@ -184,12 +184,158 @@ export default function Library() {
 </div>
 
 <div className="filter-bar">
-  <button
-    className="filter-toggle"
-    onClick={() => setFiltersOpen((v) => !v)}
-  >
-    Filters{activeCount > 0 && <span className="filter-count">{activeCount}</span>}
-  </button>
+  <div className="filter-menu-container">
+    <button
+      className="filter-toggle"
+      onClick={() => setFiltersOpen((v) => !v)}
+    >
+      Filters{activeCount > 0 && <span className="filter-count">{activeCount}</span>}
+    </button>
+    
+    {filtersOpen && (
+      <>
+        <div className="sheet-backdrop" onClick={() => setFiltersOpen(false)} />
+        <div className="filter-panel">
+          <div className="filter-panel-header">
+            <strong>Filters</strong>
+            <button
+              className="link-btn"
+              onClick={() => setFiltersOpen(false)}
+            >
+              Done
+            </button>
+          </div>
+
+          {/* Category */}
+          <div className="filter-group">
+            <label className="filter-label">Category</label>
+            <div className="chip-row">
+              {CATEGORIES.map((c) => {
+              const tint = categoryColors(c.id)
+              const active = categoryId === c.id
+              return (
+                <button
+                  key={c.id}
+                  className="chip"
+                  style={{
+                    background: active ? tint.border : tint.bg,
+                    color: active ? 'white' : tint.text,
+                    borderColor: tint.border,
+                  }}
+                  onClick={() => setCategoryId(active ? null : c.id)}
+                >
+                  {c.name}
+                </button>
+              )
+            })}
+            </div>
+          </div>
+
+          {/* Players + Minutes */}
+          <div className="filter-row">
+            <div className="filter-group">
+              <label className="filter-label" htmlFor="players">Children</label>
+              <input
+                id="players"
+                type="number"
+                min="1"
+                placeholder="e.g. 12"
+                value={players}
+                onChange={(e) => setPlayers(e.target.value)}
+                className="filter-input"
+              />
+            </div>
+            <div className="filter-group">
+              <label className="filter-label" htmlFor="minutes">Minutes available</label>
+              <input
+                id="minutes"
+                type="number"
+                min="1"
+                placeholder="e.g. 10"
+                value={maxMinutes}
+                onChange={(e) => setMaxMinutes(e.target.value)}
+                className="filter-input"
+              />
+            </div>
+          </div>
+
+          {/* Energy + Difficulty */}
+          <div className="filter-row">
+            <div className="filter-group">
+              <label className="filter-label">Energy</label>
+              <div className="chip-row">
+                {['low', 'medium', 'high'].map((v) => (
+                  <button
+                    key={v}
+                    className={`chip ${energy === v ? 'chip-active' : ''}`}
+                    onClick={() => setEnergy(energy === v ? null : v)}
+                  >
+                    {v[0].toUpperCase() + v.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="filter-group">
+              <label className="filter-label">Difficulty</label>
+              <div className="chip-row">
+                {['easy', 'medium', 'hard'].map((v) => (
+                  <button
+                    key={v}
+                    className={`chip ${difficulty === v ? 'chip-active' : ''}`}
+                    onClick={() => setDifficulty(difficulty === v ? null : v)}
+                  >
+                    {v[0].toUpperCase() + v.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Tag groups */}
+          {Object.entries(TAG_GROUPS).map(([groupName, tagList]) => (
+            <div className="filter-group" key={groupName}>
+              <label className="filter-label">{groupName}</label>
+              <div className="chip-row">
+                {tagList.map((tag) => (
+                  <button
+                    key={tag}
+                    className={`chip ${selectedTags.includes(tag) ? 'chip-active' : ''}`}
+                    onClick={() => toggleTag(tag)}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          {/* Favourites only */}
+          {isLoggedIn && (
+            <div className="filter-group">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={favouritesOnly}
+                  onChange={(e) => setFavouritesOnly(e.target.checked)}
+                />
+                Favourites only
+              </label>
+            </div>
+          )}
+
+            <div className="filter-panel-footer">
+              <button className="link-btn" onClick={clearAll}>Clear all</button>
+              <button className="filter-done" onClick={() => setFiltersOpen(false)}>
+                Show {filtered.length} game{filtered.length === 1 ? '' : 's'}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
+  </div>
+  
+
   {activeCount > 0 && (
     <button className="link-btn" onClick={clearAll}>Clear all</button>
   )}
@@ -214,147 +360,7 @@ export default function Library() {
 
       {/* On mobile this becomes a bottom sheet; on desktop it stays inline.
           Same markup; CSS does the transition. */}
-      {filtersOpen && (
-        <>
-          <div className="sheet-backdrop" onClick={() => setFiltersOpen(false)} />
-          <div className="filter-panel">
-            <div className="filter-panel-header">
-              <strong>Filters</strong>
-              <button
-                className="link-btn"
-                onClick={() => setFiltersOpen(false)}
-              >
-                Done
-              </button>
-            </div>
-
-            {/* Category */}
-            <div className="filter-group">
-              <label className="filter-label">Category</label>
-              <div className="chip-row">
-                {CATEGORIES.map((c) => {
-                const tint = categoryColors(c.id)
-                const active = categoryId === c.id
-                return (
-                  <button
-                    key={c.id}
-                    className="chip"
-                    style={{
-                      background: active ? tint.border : tint.bg,
-                      color: active ? 'white' : tint.text,
-                      borderColor: tint.border,
-                    }}
-                    onClick={() => setCategoryId(active ? null : c.id)}
-                  >
-                    {c.name}
-                  </button>
-                )
-              })}
-              </div>
-            </div>
-
-            {/* Players + Minutes */}
-            <div className="filter-row">
-              <div className="filter-group">
-                <label className="filter-label" htmlFor="players">Children</label>
-                <input
-                  id="players"
-                  type="number"
-                  min="1"
-                  placeholder="e.g. 12"
-                  value={players}
-                  onChange={(e) => setPlayers(e.target.value)}
-                  className="filter-input"
-                />
-              </div>
-              <div className="filter-group">
-                <label className="filter-label" htmlFor="minutes">Minutes available</label>
-                <input
-                  id="minutes"
-                  type="number"
-                  min="1"
-                  placeholder="e.g. 10"
-                  value={maxMinutes}
-                  onChange={(e) => setMaxMinutes(e.target.value)}
-                  className="filter-input"
-                />
-              </div>
-            </div>
-
-            {/* Energy + Difficulty */}
-            <div className="filter-row">
-              <div className="filter-group">
-                <label className="filter-label">Energy</label>
-                <div className="chip-row">
-                  {['low', 'medium', 'high'].map((v) => (
-                    <button
-                      key={v}
-                      className={`chip ${energy === v ? 'chip-active' : ''}`}
-                      onClick={() => setEnergy(energy === v ? null : v)}
-                    >
-                      {v[0].toUpperCase() + v.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="filter-group">
-                <label className="filter-label">Difficulty</label>
-                <div className="chip-row">
-                  {['easy', 'medium', 'hard'].map((v) => (
-                    <button
-                      key={v}
-                      className={`chip ${difficulty === v ? 'chip-active' : ''}`}
-                      onClick={() => setDifficulty(difficulty === v ? null : v)}
-                    >
-                      {v[0].toUpperCase() + v.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Tag groups */}
-            {Object.entries(TAG_GROUPS).map(([groupName, tagList]) => (
-              <div className="filter-group" key={groupName}>
-                <label className="filter-label">{groupName}</label>
-                <div className="chip-row">
-                  {tagList.map((tag) => (
-                    <button
-                      key={tag}
-                      className={`chip ${selectedTags.includes(tag) ? 'chip-active' : ''}`}
-                      onClick={() => toggleTag(tag)}
-                    >
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            {/* Favourites only */}
-            {isLoggedIn && (
-              <div className="filter-group">
-                <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={favouritesOnly}
-                    onChange={(e) => setFavouritesOnly(e.target.checked)}
-                  />
-                  Favourites only
-                </label>
-              </div>
-            )}
-
-            <div className="filter-panel-footer">
-              <button className="link-btn" onClick={clearAll}>Clear all</button>
-              <button className="filter-done" onClick={() => setFiltersOpen(false)}>
-                Show {filtered.length} game{filtered.length === 1 ? '' : 's'}
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-
+      
       {loading && <LibrarySkeleton />}
       {error && <p className="error">Could not load games: {error}</p>}
 

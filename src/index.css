@@ -23,6 +23,21 @@
   font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
+/* Dark Mode Variables */
+[data-theme="dark"] {
+  --bg: #121c1a;              /* Deep dark slate/teal */
+  --surface: #1a2624;         /* Slightly lighter surface */
+  --surface-alt: #22312e;
+  --border: #2c3e3a;
+  --text: #e6f4f0;            /* Off-white text */
+  --muted: #8ba8a1;           /* Teal-grey muted text */
+  --accent: #14b8a6;          /* Slightly brighter teal for dark mode */
+  --accent-hover: #0e9a8a;
+  --accent-soft: #1e3a35;     /* Dark mint */
+  --shadow: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
+}
+
 /* Every element: box-sizing: border-box means padding and border
    are counted INSIDE the element's declared width.
    This is a universal reset almost every modern site uses. */
@@ -401,6 +416,7 @@ a:hover { text-decoration: underline; }
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
+  position:relative;
 }
 .filter-toggle {
   display: inline-flex;
@@ -424,12 +440,17 @@ a:hover { text-decoration: underline; }
   font-weight: 600;
 }
 
+/* The wrapper that anchors the desktop popover */
+.filter-menu-container {
+  position: relative;
+}
+
+/* Base styling for the panel */
 .filter-panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
-  margin-bottom: 16px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -522,8 +543,28 @@ a:hover { text-decoration: underline; }
     max-height: 85vh;
     overflow-y: auto;
     z-index: 50;
-    /* room above the tab bar */
-    padding-bottom: 80px;
+    padding-bottom: 80px; /* room for tab bar */
+  }
+}
+
+/* Desktop: Popover dropdown */
+@media (min-width: 600px) {
+  /* Hide the dark backdrop on desktop */
+  .sheet-backdrop {
+    display: none;
+  }
+
+  .filter-panel {
+    position: absolute;
+    top: calc(100% + 8px); /* 8px below the button */
+    left: 0;
+    width: 100vh; /* Fixed width so it doesn't stretch */
+    max-height: 75vh; /* Don't go off the bottom of the screen */
+    transform:translate(25%, 0%);
+    overflow-y: auto;
+    box-shadow: var(--shadow-md);
+    z-index: 50;
+    /* animation: surprise-pop-in 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); */
   }
 }
 
@@ -869,7 +910,7 @@ a:hover { text-decoration: underline; }
   width: 100%;
   text-align: center;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  animation: surprise-pop-in 2.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: surprise-pop-in 1s cubic-bezier(0.34, 1.56, 0.64, 1);
   position: relative;
 }
 
@@ -877,7 +918,7 @@ a:hover { text-decoration: underline; }
   font-size: 3rem;
   line-height: 1;
   margin-bottom: 12px;
-  animation: surprise-dice-spin 2.5s ease-out;
+  animation: surprise-dice-spin 1s ease-out;
   display: inline-block;
 }
 
@@ -1525,7 +1566,7 @@ button,
   text-decoration: none;
 }
 .stat-card-accent {
-  background: linear-gradient(135deg, #e6f4f0, #d9eee8);
+  background: var(--accent-soft);
   border-color: #b8ddd0;
 }
 
@@ -1619,10 +1660,10 @@ button,
 }
 
 .dash-nudge {
-  background: linear-gradient(135deg, #fef9e7, #fdf2d8);
+  background: linear-gradient(135deg, var(--surface), var(--surface-alt));
   border-color: #fde68a;
 }
-.dash-nudge h2 { color: #92400e; }
+.dash-nudge h2 { color: #d97706; }
 .dash-nudge .btn-small {
   margin-top: 8px;
   background: #92400e;
@@ -1632,6 +1673,16 @@ button,
 .dash-nudge .btn-small:hover {
   background: #7a3707;
   color: white;
+}
+
+[data-theme="dark"] .dash-nudge .muted {
+  color: #e2e8f0 !important; /* Ensure the text is readable */
+}
+
+[data-theme="dark"] .dash-nudge .btn-small {
+  background: #b45309; /* Darker amber button for dark mode */
+  color: white;
+  border: none;
 }
 
 /* ---- Skeletons ---- */
@@ -1861,4 +1912,41 @@ button,
   height: 16px;
   width: 40%;
   margin-top: auto; /* Pushes the meta to the bottom */
+}
+
+/* =====================================================
+   Mobile Typography & Fixes
+   ===================================================== */
+html {
+  /* Prevents iPhone from auto-resizing text randomly */
+  -webkit-text-size-adjust: 100%; 
+}
+
+@media (max-width: 600px) {
+  h1 { font-size: 1.5rem; } /* Brings the huge "Dashboard" title down to size */
+  .dashboard-header h1 { font-size: 1.4rem; }
+  
+  /* Shrink the stat card numbers slightly so they fit nicely in a 2x2 grid */
+  .stat-number { font-size: 1.6rem; }
+}
+
+@media (max-width: 600px) {
+  /* Force long text to wrap on mobile instead of pushing the layout sideways */
+  .dash-list-item {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 8px;
+  }
+  
+  .dash-list-title, 
+  .dash-list-meta {
+    white-space: normal !important; 
+    word-break: break-word;
+  }
+
+  /* For the Review page Edit button */
+  .dash-list-item .btn-small {
+    align-self: flex-start;
+    margin-top: 4px;
+  }
 }

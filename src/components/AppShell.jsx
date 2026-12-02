@@ -1,5 +1,6 @@
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import ThemeToggle from './ThemeToggle'
 
 export default function AppShell({ children }) {
   const { session, signOut } = useAuth()
@@ -16,9 +17,8 @@ export default function AppShell({ children }) {
           <NavLink to="/library" className="nav-item">📚 Library</NavLink>
           {isLoggedIn && <NavLink to="/review" className="nav-item">🔍 Review</NavLink>}
           {isLoggedIn && <NavLink to="/history" className="nav-item">📖 History</NavLink>}
-
-          
         </nav>
+          {/* <ThemeToggle /> */}
         {/* // Sign out / sign in: */}
           {isLoggedIn ? (
             <button className="link-btn sidebar-signout" onClick={signOut}>Log out</button>
