@@ -42,3 +42,19 @@ export function timeAgo(iso) {
   const diffYr = Math.floor(diffDay / 365)
   return `${diffYr} year${diffYr === 1 ? '' : 's'} ago`
 }
+
+// Category tint colours — used for game card left-border strips and chips.
+// Keyed by category ID. Defaults to a neutral grey for unknown categories.
+export const CATEGORY_COLORS = {
+  1: { border: '#93c5fd', bg: '#dbeafe', text: '#1e40af' },  // Seated — blue
+  2: { border: '#fdba74', bg: '#fed7aa', text: '#9a3412' },  // Moving — peach
+  3: { border: '#c4b5fd', bg: '#e9d5ff', text: '#6b21a8' },  // Words — lavender
+  4: { border: '#6ee7b7', bg: '#d1fae5', text: '#065f46' },  // Team — mint
+  5: { border: '#fcd34d', bg: '#fef3c7', text: '#92400e' },  // Bible — amber
+}
+
+export function categoryColors(categoryId) {
+  return CATEGORY_COLORS[categoryId] || {
+    border: '#d5e6e0', bg: '#f0f7f5', text: '#67797d',
+  }
+}

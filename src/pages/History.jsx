@@ -69,11 +69,14 @@ export default function History() {
       {error && <p className="error">{error}</p>}
 
       {!loading && !error && filtered.length === 0 && (
-        <p className="muted">
-          {query
-            ? 'No sessions match that search.'
-            : 'No play sessions recorded yet. Open any game and use "Record a play session".'}
-        </p>
+        <div className="empty-state">
+          <span className="empty-state-emoji">📖</span>
+          <p className="muted">
+            {query
+              ? 'No sessions match that search.'
+              : 'No play sessions yet. Open any game and record what happened.'}
+          </p>
+        </div>
       )}
 
       {grouped.map(([month, list]) => (

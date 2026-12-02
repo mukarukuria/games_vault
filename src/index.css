@@ -3,17 +3,24 @@
    Change one value here and the whole app updates.
    ===================================================== */
 :root {
-  --bg: #f7f8fa;          /* page background */
-  --surface: #ffffff;     /* card / panel background */
-  --border: #e2e5ea;      /* thin lines and dividers */
-  --text: #1c2430;        /* default body text */
-  --muted: #67707e;       /* secondary / grey text */
-  --accent: #4f46e5;      /* primary action colour (indigo) */
-  --accent-hover: #4338ca;
-  --danger: #dc2626;      /* errors */
-  --radius: 10px;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Playful teal palette */
+  --bg: #f5faf8;              /* soft mint page background */
+  --surface: #ffffff;         /* card / panel background */
+  --surface-alt: #f0f7f5;     /* slightly tinted alt surface */
+  --border: #d5e6e0;          /* very pale teal-grey */
+  --text: #1e2a33;            /* deep slate */
+  --muted: #67797d;           /* teal-grey */
+  --accent: #0e9a8a;          /* teal primary */
+  --accent-hover: #0a7d70;    /* deeper teal */
+  --accent-soft: #e6f4f0;     /* mint tint for backgrounds */
+  --danger: #dc2626;          /* red — unchanged */
+
+  --radius: 14px;             /* softer corners */
+  --radius-sm: 10px;
+  --shadow: 0 1px 3px rgba(30, 42, 51, 0.06);
+  --shadow-md: 0 4px 12px rgba(30, 42, 51, 0.08);
+
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* Every element: box-sizing: border-box means padding and border
@@ -50,7 +57,7 @@ a:hover { text-decoration: underline; }
 
 .shell-main {
   flex: 1;
-  max-width: 960px;
+  max-width: 1400px;
   margin: 0 auto;
   width: 100%;
   padding: 20px 16px;
@@ -1175,7 +1182,7 @@ a:hover { text-decoration: underline; }
 .public-main {
   flex: 1;
   width: 100%;
-  max-width: 960px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 24px 16px;
 }
@@ -1268,4 +1275,590 @@ a:hover { text-decoration: underline; }
   border-radius: 8px;
   padding: 14px;
   min-height: 200px;
+}
+
+/* =====================================================
+   Dashboard hero illustration
+   ===================================================== */
+.dashboard-hero {
+  margin: 8px 0 20px;
+  text-align: center;
+}
+.dashboard-hero-svg {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+}
+.dashboard-hero img {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+/* =====================================================
+   Login illustration
+   ===================================================== */
+.login-illustration {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
+/* =====================================================
+   Stat grid — now 4 cards (2x2 mobile, 4x1 desktop)
+   ===================================================== */
+@media (max-width: 599px) {
+  .stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* =====================================================
+   Sessions per month chart
+   ===================================================== */
+.monthly-chart {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
+  height: 140px;
+  padding: 12px 8px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.monthly-chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+.monthly-chart-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  min-height: 16px;
+}
+.monthly-chart-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 4px 0;
+}
+.monthly-chart-bar {
+  width: 70%;
+  max-width: 40px;
+  background: linear-gradient(180deg, #0e9a8a, #0a7d70);
+  border-radius: 4px 4px 0 0;
+  min-height: 4px;
+  transition: height 0.3s ease;
+}
+.monthly-chart-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* =====================================================
+   Most played list
+   ===================================================== */
+.most-played {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.most-played-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.most-played-row:last-child {
+  border-bottom: none;
+}
+.most-played-name {
+  color: var(--text);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  width: 140px; /* Fix the width so all bars start at the same spot */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* Shows "..." for long names */
+}
+.most-played-name:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+.most-played-bar-wrap {
+  flex: 1;
+  background: var(--bg);
+  border-radius: 4px;
+  height: 10px;
+  overflow: hidden;
+}
+.most-played-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #0e9a8a, #14b8a6);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+.most-played-count {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+  min-width: 20px;
+  text-align: right;
+}
+/* =====================================================
+   CHUNK 6b — design refresh
+   ===================================================== */
+
+/* ---- Base typography ---- */
+body {
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1, h2, h3, h4 {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: 1.8rem; }
+h2 { font-size: 1.05rem; margin: 0 0 12px; color: var(--text); }
+
+a { color: var(--accent); }
+
+/* ---- Buttons get rounder, more pill-like ---- */
+button,
+.btn-small,
+.filter-toggle,
+.chip,
+.cta-button,
+.record-session-btn,
+.filter-done {
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* ---- Game card — category strip ---- */
+.game-card {
+  border-left: 4px solid var(--border);
+  padding-left: 16px;
+  transition: box-shadow 0.15s, transform 0.15s, border-left-color 0.15s;
+}
+.game-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* ---- Category badge on game detail ---- */
+.category-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+
+/* ---- Dashboard layout ---- */
+.dashboard-page {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0 20px;
+}
+.dashboard-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+/* ---- Stat cards — more prominent ---- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+@media (min-width: 700px) {
+  .stat-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 14px;
+  text-align: left;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s;
+  text-decoration: none;
+}
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--accent-soft);
+  text-decoration: none;
+}
+.stat-card-accent {
+  background: linear-gradient(135deg, #e6f4f0, #d9eee8);
+  border-color: #b8ddd0;
+}
+
+.stat-icon {
+  font-size: 1.3rem;
+  margin-bottom: 4px;
+}
+.stat-number {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+}
+.stat-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* ---- Hero CTA ---- */
+.cta-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  color: white;
+  text-align: center;
+  padding: 18px;
+  border-radius: var(--radius);
+  font-weight: 800;
+  font-size: 1.1rem;
+  margin: 8px 0 20px;
+  box-shadow: 0 4px 16px rgba(14, 154, 138, 0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.cta-hero:hover {
+  text-decoration: none;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(14, 154, 138, 0.35);
+}
+
+/* ---- Analytics grid ---- */
+.analytics-grid,
+.secondary-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: stretch;
+}
+
+@media (min-width: 700px) {
+  .analytics-grid,
+  .secondary-grid {
+    grid-template-columns: 1fr 1fr; /* Both rows are now 50/50 */
+  }
+}
+
+.analytics-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.analytics-card h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.dash-list-flat {
+  margin: 0 -12px;
+}
+.dash-list-flat .dash-list-item {
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 0;
+}
+.dash-list-flat .dash-list-item:hover {
+  background: var(--accent-soft);
+  border: none;
+}
+
+.dash-nudge {
+  background: linear-gradient(135deg, #fef9e7, #fdf2d8);
+  border-color: #fde68a;
+}
+.dash-nudge h2 { color: #92400e; }
+.dash-nudge .btn-small {
+  margin-top: 8px;
+  background: #92400e;
+  color: white;
+  border: none;
+}
+.dash-nudge .btn-small:hover {
+  background: #7a3707;
+  color: white;
+}
+
+/* ---- Skeletons ---- */
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.skeleton-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  .skeleton-stat-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.skeleton-stat-card,
+.skeleton-block {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--accent-soft) 50%,
+    var(--surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.skeleton-stat-card { height: 110px; }
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  .skeleton-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---- Empty states get personality ---- */
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--muted);
+}
+.empty-state-emoji {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 10px;
+}
+
+/* ---- Charts — align with new palette ---- */
+.monthly-chart {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  height: 140px;
+  gap: 6px;
+}
+.monthly-chart-bar {
+  background: linear-gradient(180deg, var(--accent), var(--accent-hover));
+}
+
+.most-played {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+.most-played-row {
+  border-bottom: 1px solid var(--border);
+}
+.most-played-bar {
+  background: linear-gradient(90deg, var(--accent), #14b8a6);
+}
+
+/* ---- Page headers ---- */
+.page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+/* ---- Search bar ---- */
+.search-input {
+  border-radius: 12px;
+  border-color: var(--border);
+  background: var(--surface);
+}
+.search-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---- Login card gets a warmer feel ---- */
+.login-card {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 28px 24px;
+}
+.login-card button {
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+/* ---- Sidebar / tab bar teal ---- */
+.nav-item.active {
+  background: var(--accent);
+  color: white;
+}
+.tab-item.active {
+  color: var(--accent);
+}
+
+/* ---- Buttons ---- */
+.btn-small {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+.btn-small:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.filter-done {
+  background: var(--accent);
+  border-radius: 10px;
+  font-weight: 700;
+}
+.filter-done:hover {
+  background: var(--accent-hover);
+}
+
+.record-session-btn {
+  border-radius: 10px;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+.record-session-btn:hover {
+  background: var(--accent);
+  color: white;
+}
+
+/* ---- Modals get the new radius ---- */
+.modal,
+.archived-modal,
+.surprise-modal {
+  border-radius: 20px;
+}
+
+/* ---- Filter panel gets rounded corners ---- */
+.filter-panel {
+  border-radius: var(--radius);
+}
+
+/* =====================================================
+   WIDER LIBRARY GRID
+   ===================================================== */
+
+/* Make the Library page wider than the rest of the app */
+.library-page {
+  max-width: 1400px; /* Bump this up from 960px */
+  margin: 0 auto;
+}
+
+/* Make the grid responsive to fill the space */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px; /* This preserves your "gold" spacing */
+}
+/* =====================================================
+   Library Skeleton Loading
+   ===================================================== */
+.skeleton-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 220px; /* Match the height of a real card */
+}
+
+.skeleton-line {
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--accent-soft) 50%,
+    var(--surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+.skeleton-title {
+  height: 24px;
+  width: 60%;
+  margin-bottom: 4px;
+}
+
+.skeleton-desc {
+  height: 16px;
+  width: 100%;
+}
+
+.skeleton-desc.short {
+  width: 80%;
+}
+
+.skeleton-meta {
+  height: 16px;
+  width: 40%;
+  margin-top: auto; /* Pushes the meta to the bottom */
 }

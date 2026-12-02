@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { formatTime, formatGroupSize, capitalise, timeAgo } from '../lib/format'
 import { useAuth } from '../context/AuthContext'
+import { categoryColors } from '../lib/format'
 import {
   fetchGameFull,
   setFavourite,
@@ -96,7 +97,15 @@ export default function GameDetail() {
 
       </div>
 
-      <p className="muted">{game.categories?.name || 'Uncategorised'}</p>
+      <p
+        className="category-badge"
+        style={{
+          background: categoryColors(game.category_id).bg,
+          color: categoryColors(game.category_id).text,
+        }}
+      >
+        {game.categories?.name || 'Uncategorised'}
+      </p>
 
       {game.description && <p>{game.description}</p>}
       {game.image_url && (

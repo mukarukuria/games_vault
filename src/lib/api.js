@@ -268,3 +268,78 @@ export async function fetchPublicGameById(id) {
     .single()
   return { data, error }
 }
+
+// ---------- Analytics ----------
+
+// Sessions recorded this calendar month
+export async function countSessionsThisMonth() {
+  const now = new Date()
+  const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
+    .toISOString()
+    .slice(0, 10)
+  const { count, error } = await supabase
+    .from('play_sessions')
+    .select('*', { count: 'exact', head: true })
+    .gte('played_on', firstOfMonth)
+  return { count, error }
+}
+
+// Sessions per month for the last N months (default 6)
+// Returns an array of { month: "YYYY-MM", label: "Dec", count: N } oldest first.
+export async function fetchSessionsPerMonth(months = 6) {
+  const now = new Date()
+  const start = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1)
+    .toISOString()
+    .slice(0, 10)
+
+  const { data, error } = await supabase
+    .from('play_sessions')
+    .select('played_on')
+    .gte('played_on', start)
+
+  if (error) return { data: [], error }
+
+  // Group by month locally
+  const counts = new Map()
+  // Pre-seed every month in the range with zero
+  for (let i = 0; i < months; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - (months - 1) + i, 1)
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    const label = d.toLocaleDateString(undefined, { month: 'short' })
+    counts.set(key, { month: key, label, count: 0 })
+  }
+  for (const row of data || []) {
+    const key = row.played_on.slice(0, 7) // "YYYY-MM"
+    if (counts.has(key)) {
+      counts.get(key).count += 1
+    }
+  }
+
+  return { data: Array.from(counts.values()), error: null }
+}
+
+// Most-played games, top N (default 5)
+// Returns { id, name, count }[]
+export async function fetchMostPlayed(limit = 5) {
+  const { data, error } = await supabase
+    .from('play_sessions')
+    .select('game_id, games(id, name)')
+
+  if (error) return { data: [], error }
+
+  const counts = new Map()
+  for (const row of data || []) {
+    if (!row.game_id) continue
+    const name = row.games?.name || 'Unknown'
+    if (!counts.has(row.game_id)) {
+      counts.set(row.game_id, { id: row.game_id, name, count: 0 })
+    }
+    counts.get(row.game_id).count += 1
+  }
+
+  const sorted = Array.from(counts.values())
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit)
+
+  return { data: sorted, error: null }
+}

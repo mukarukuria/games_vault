@@ -1,8 +1,10 @@
+import LibrarySkeleton from '../components/LibrarySkeleton'
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { fetchGames } from '../lib/api'
-import GameCard from '../components/GameCard'
 import { Link, useSearchParams } from 'react-router-dom'
+import { fetchGames } from '../lib/api'
+import { categoryColors } from '../lib/format'
+import GameCard from '../components/GameCard'
 import SurpriseModal from '../components/SurpriseModal'
 
 // const [searchQuery, setSearchQuery] = useState('')
@@ -158,7 +160,7 @@ export default function Library() {
 
   // ---- render ----
   return (
-    <div className="page">
+    <div className="page library-page">
       <div className="page-header">
         <h1>Library</h1>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -230,15 +232,24 @@ export default function Library() {
             <div className="filter-group">
               <label className="filter-label">Category</label>
               <div className="chip-row">
-                {CATEGORIES.map((c) => (
+                {CATEGORIES.map((c) => {
+                const tint = categoryColors(c.id)
+                const active = categoryId === c.id
+                return (
                   <button
                     key={c.id}
-                    className={`chip ${categoryId === c.id ? 'chip-active' : ''}`}
-                    onClick={() => setCategoryId(categoryId === c.id ? null : c.id)}
+                    className="chip"
+                    style={{
+                      background: active ? tint.border : tint.bg,
+                      color: active ? 'white' : tint.text,
+                      borderColor: tint.border,
+                    }}
+                    onClick={() => setCategoryId(active ? null : c.id)}
                   >
                     {c.name}
                   </button>
-                ))}
+                )
+              })}
               </div>
             </div>
 
@@ -344,7 +355,7 @@ export default function Library() {
         </>
       )}
 
-      {loading && <p className="muted">Loading…</p>}
+      {loading && <LibrarySkeleton />}
       {error && <p className="error">Could not load games: {error}</p>}
 
       {!loading && !error && filtered.length === 0 && (

@@ -1,13 +1,26 @@
 import { Link } from 'react-router-dom'
 import ConfidenceBadge from './ConfidenceBadge'
 import { formatTime, formatGroupSize, capitalise } from '../lib/format'
+import { categoryColors } from '../lib/format'
 
 export default function GameCard({ game }) {
   return (
-    <Link to={`/library/${game.id}`} className="game-card">
+    <Link
+      to={`/library/${game.id}`}
+      className="game-card"
+      style={{ borderLeftColor: categoryColors(game.category_id).border }}
+    >
       <div className="game-card-header">
         <h3 className="game-card-title">{game.name}</h3>
-        <span className="game-card-category">{game.categories?.name || 'Uncategorised'}</span>
+        <span
+          className="game-card-category"
+          style={{
+            background: categoryColors(game.category_id).bg,
+            color: categoryColors(game.category_id).text,
+          }}
+        >
+          {game.categories?.name || 'Uncategorised'}
+        </span>
       </div>
 
       {game.description && (

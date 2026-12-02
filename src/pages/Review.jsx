@@ -44,7 +44,10 @@ export default function Review() {
       {error && <p className="error">{error}</p>}
 
       {!loading && !error && games.length === 0 && (
-        <p className="muted">Nothing to review — nice work! 🎉</p>
+        <div className="empty-state">
+          <span className="empty-state-emoji">🎉</span>
+          <p className="muted">Nothing to review — nice work!</p>
+        </div>
       )}
 
       {games.length > 0 && (
