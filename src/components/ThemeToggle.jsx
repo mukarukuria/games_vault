@@ -63,9 +63,9 @@ export default function ThemeToggle() {
       title={`Theme: ${mode}`}
       style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '4px' }}
     >
-      {mode === 'system' && '💻'}
-      {mode === 'light' && '☀️'}
-      {mode === 'dark' && '🌙'}
+      {mode === 'system' && ''}
+      {mode === 'light' && ''}
+      {mode === 'dark' && ''}
     </button>
   )
 }
