@@ -36,11 +36,31 @@ export default function AppShell({ children }) {
 
       {/* Bottom tab bar — only shows on mobile via CSS */}
       <nav className="tabbar">
-        <NavLink to="/" end className="tab-item">🏠<span>Home</span></NavLink>
+        {isLoggedIn && <NavLink to="/" end className="tab-item">🏠<span>Home</span></NavLink>}
         <NavLink to="/library" className="tab-item">📚<span>Library</span></NavLink>
-        <NavLink to="/review" className="tab-item">🔍<span>Review</span></NavLink>
-        <NavLink to="/history" className="tab-item">📖<span>History</span></NavLink>
+        {isLoggedIn && <NavLink to="/review" className="tab-item">🔍<span>Review</span></NavLink>}
+        {isLoggedIn && <NavLink to="/history" className="tab-item">📖<span>History</span></NavLink>}
+      
+        {isLoggedIn ?( 
+          <div></div>
+          ) : (
+            <Link to="/login" className="tab-item" title="Log in">
+              <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                  <polyline points="10 17 15 12 10 7"></polyline>
+                  <line x1="15" y1="12" x2="3" y2="12"></line>
+                </svg>
+              </span>
+              <span>Log in</span>
+            </Link>
+            // <button className="link-btn sidebar-signout">
+            //   <Link to={`/login?next=${encodeURIComponent(location.pathname)}`} className="link-btn sidebar-signout">Log in</Link>
+            // </button>
+          )
+        }
       </nav>
+
     </div>
   )
 }

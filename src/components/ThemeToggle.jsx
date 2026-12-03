@@ -1,71 +1,46 @@
 import { useEffect, useState } from 'react'
 
 export default function ThemeToggle() {
-  // Start with whatever is in localStorage, or 'system' if nothing is set
-  const [mode, setMode] = useState(() => {
-    return localStorage.getItem('theme-mode') || 'system'
+  // 1. Check local storage first. If nothing, use system preference.
+  const [isDark, setIsDark] = useState(() => {
+    const saved = localStorage.getItem('theme')
+    if (saved) return saved === 'dark'
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
   })
 
-  // Determine the actual theme based on the mode
-  const getSystemTheme = () => 
-    window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-
-  const activeTheme = mode === 'system' ? getSystemTheme() : mode
-
-  // Apply the theme to the DOM
+  // 2. Apply the theme to the document
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', activeTheme)
-  }, [activeTheme])
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light')
+  }, [isDark])
 
-  // Listen for system changes (only matters if mode is 'system')
+  // 3. Listen for system changes ONLY if the user hasn't manually chosen
   useEffect(() => {
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    
-    // Use both addListener (older Safari) and addEventListener (modern browsers)
-    const handleChange = () => {
-      if (mode === 'system') {
-        document.documentElement.setAttribute(
-          'data-theme', 
-          mediaQuery.matches ? 'dark' : 'light'
-        )
+    const handleChange = (e) => {
+      if (!localStorage.getItem('theme')) {
+        setIsDark(e.matches)
       }
     }
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
 
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleChange)
-    } else {
-      mediaQuery.addListener(handleChange)
-    }
-
-    return () => {
-      if (mediaQuery.removeEventListener) {
-        mediaQuery.removeEventListener('change', handleChange)
-      } else {
-        mediaQuery.removeListener(handleChange)
-      }
-    }
-  }, [mode])
-
-  const toggleMode = () => {
-    // Cycle: System -> Light -> Dark -> System
-    let nextMode = 'system'
-    if (mode === 'system') nextMode = 'light'
-    else if (mode === 'light') nextMode = 'dark'
-    
-    setMode(nextMode)
-    localStorage.setItem('theme-mode', nextMode)
+  const toggle = () => {
+    const newMode = !isDark ? 'dark' : 'light'
+    setIsDark(!isDark)
+    localStorage.setItem('theme', newMode) // Save manual choice
   }
 
   return (
-    <button 
-      className="link-btn" 
-      onClick={toggleMode}
-      title={`Theme: ${mode}`}
-      style={{ fontSize: '1.2rem', display: 'flex', alignItems: 'center', gap: '4px' }}
+    <button
+      className="theme-toggle"
+      onClick={toggle}
+      title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+      aria-label="Toggle Dark Mode"
     >
-      {mode === 'system' && ''}
-      {mode === 'light' && ''}
-      {mode === 'dark' && ''}
+      <div className={`theme-toggle-track ${isDark ? 'dark' : ''}`}>
+        <div className="theme-toggle-thumb" />
+      </div>
     </button>
   )
 }

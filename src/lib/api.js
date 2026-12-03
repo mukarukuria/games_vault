@@ -6,8 +6,22 @@ export async function fetchGames() {
     .select('*, categories(name), game_tags(tags(id, name, tag_group))')
     .neq('status', 'archived')
     .order('name', { ascending: true })
+    // If the network fails (offline), try to load from l ocalStorage
+    if (error) {
+      const cached = localStorage.getItem('vault_games_cache')
+      if (cached) {
+        console.log('Offline: loaded games from cache')
+        return { data: JSON.parse(cached), error: null }
+      }
+      return { data: [], error }
+    }
 
-  return { data, error }
+    // If successful, save to localStorage for next time
+    if (data) {
+      localStorage.setItem('vault_games_cache', JSON.stringify(data))
+    }
+
+  return { data, error: null }
 }
 
 // Fetch one game by id, with category name.
