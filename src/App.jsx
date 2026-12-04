@@ -10,6 +10,8 @@ import GameForm from './pages/GameForm'
 import Archived from './pages/Archived'
 import History from './pages/History'
 import Review from './pages/Review'
+import { useTheme } from './hooks/useTheme'
+
 // import PublicShell from './components/PublicShell'
 // import PublicExplore from './pages/Test'
 // import PublicGameDetail from './pages/PublicGameDetail'
@@ -25,6 +27,7 @@ function PrivatePage({ children }) {
 }
 
 export default function App() {
+  useTheme() // Apply theme from localStorage on app load
   return (
     <AuthProvider>
       <BrowserRouter>

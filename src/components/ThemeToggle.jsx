@@ -25,22 +25,24 @@ export default function ThemeToggle() {
     return () => mediaQuery.removeEventListener('change', handleChange)
   }, [])
 
-  const toggle = () => {
+const toggle = () => {
     const newMode = !isDark ? 'dark' : 'light'
     setIsDark(!isDark)
     localStorage.setItem('theme', newMode) // Save manual choice
   }
+  return { isDark, toggle }
 
-  return (
-    <button
-      className="theme-toggle"
-      onClick={toggle}
-      title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-      aria-label="Toggle Dark Mode"
-    >
-      <div className={`theme-toggle-track ${isDark ? 'dark' : ''}`}>
-        <div className="theme-toggle-thumb" />
-      </div>
-    </button>
-  )
+  // return (
+  //  <span></span>
+  //   // <button
+  //   //   className="theme-toggle"
+  //   //   onClick={toggle}
+  //   //   title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+  //   //   aria-label="Toggle Dark Mode"
+  //   // >
+  //   //   <div className={`theme-toggle-track ${isDark ? 'dark' : ''}`}>
+  //   //     <div className="theme-toggle-thumb" />
+  //   //   </div>
+  //   // </button>
+  // )
 }

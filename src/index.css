@@ -86,28 +86,56 @@ a:hover { text-decoration: underline; }
    ===================================================== */
 .tabbar {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 20px; /* Floats above the bottom edge */
+  left: 50%;
+  transform: translateX(-50%); /* Centers it horizontally */
+  width: 92%;
+  max-width: 420px;
   height: 64px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.65); /* Semi-transparent white */
+  backdrop-filter: blur(16px); /* The "glass" effect */
+  -webkit-backdrop-filter: blur(16px); /* For Safari */
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 32px; /* Pill shape */
   display: flex;
   justify-content: space-around;
   align-items: center;
-  z-index: 20;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  z-index: 50;
+}
+
+[data-theme="dark"] .tabbar {
+  background: rgba(26, 38, 36, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .tab-item {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   color: var(--muted);
-  font-size: 0.75rem;
-  padding: 8px 16px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 20px;
+  transition: all 0.2s ease;
+  background: transparent;
 }
-.tab-item.active { color: var(--accent); }
+.tab-item.active { 
+  color: var(--accent); 
+  background: rgba(14, 154, 138, 0.1);
+}
+
+[data-theme="dark"] .tab-item.active {
+  background: rgba(20, 184, 166, 0.15);
+}
+
+.shell-main {
+  padding-bottom: 100px !important;
+}
+
 .tab-item svg {
   width: 20px;
   height: 20px;

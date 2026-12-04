@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../hooks/useTheme'
 import {
   countGames,
   fetchRecentGames,
@@ -15,14 +16,13 @@ import ConfidenceBadge from '../components/ConfidenceBadge'
 import MonthlySessionsChart from '../components/MonthlySessionsChart'
 import MostPlayedList from '../components/MostPlayedList'
 import DashboardSkeleton from '../components/DashboardSkeleton'
-import ThemeToggle from '../components/ThemeToggle'
 
 
 
 export default function Dashboard() {
   const { session, signOut } = useAuth()
   const isLoggedIn = Boolean(session)
-
+  const { isDark, toggleTheme } = useTheme()
   const [stats, setStats] = useState({
     total: 0,
     favourites: 0,
@@ -103,7 +103,16 @@ export default function Dashboard() {
       <div className="dashboard-header">
         <h1>Dashboard</h1>  
           <div className="dashboard-header-actions">
-            <ThemeToggle />
+            <button
+              className="theme-toggle"
+              onClick={toggleTheme}
+              title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label="Toggle Dark Mode"
+            >
+              <div className={`theme-toggle-track ${isDark ? 'dark' : ''}`}>
+                <div className="theme-toggle-thumb" />
+              </div>
+            </button>
             <button className="link-btn" onClick={signOut}>Log out</button>
           </div>
       </div>

@@ -9,6 +9,8 @@ export default function AppShell({ children }) {
 
   return (
     <div className="shell">
+      {/* <ThemeToggle /> */}
+      
       {/* Sidebar — only shows on desktop via CSS */}
       <aside className="sidebar">
         <div className="sidebar-brand">Game Vault</div>

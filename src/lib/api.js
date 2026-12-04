@@ -30,7 +30,17 @@ export async function fetchGameById(id) {
     .from('games')
     .select('*, categories(name)')
     .eq('id', id)
-    .single()   // expect exactly one row
+    .single()
+
+  if (error) {
+    // Offline fallback: Look in the cache
+    const cachedList = localStorage.getItem('vault_games_cache')
+    if (cachedList) {
+      const games = JSON.parse(cachedList)
+      const cachedGame = games.find(g => g.id === id)
+      if (cachedGame) return { data: cachedGame, error: null }
+    }
+  }
 
   return { data, error }
 }
@@ -177,6 +187,21 @@ export async function fetchGameFull(id) {
     `)
     .eq('id', id)
     .single()
+
+  if (error) {
+    // Offline fallback: Look in the detailed cache
+    const cached = localStorage.getItem(`vault_game_full_${id}`)
+    if (cached) {
+      console.log('Offline: loaded game detail from cache')
+      return { data: JSON.parse(cached), error: null }
+    }
+  }
+
+  // If online, save this full game to the cache for next time
+  if (data) {
+    localStorage.setItem(`vault_game_full_${id}`, JSON.stringify(data))
+  }
+
   return { data, error }
 }
 
