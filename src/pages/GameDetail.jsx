@@ -188,9 +188,15 @@ export default function GameDetail() {
             {otherVariations.length > 0 && (
               <ul>
                 {otherVariations.map((v) => (
-                  <li key={v.id}>
-                    {v.title && <strong>{v.title}: </strong>}
-                    {v.description}
+                  <li key={v.id} style={{ marginBottom: '16px' }}>
+                    {v.title && (
+                      <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>
+                        {v.title}
+                      </div>
+                    )}
+                    <div className="variation-text">
+                      {v.description}
+                    </div>
                   </li>
                 ))}
               </ul>

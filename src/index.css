@@ -14,7 +14,8 @@
   --accent-hover: #0a7d70;    /* deeper teal */
   --accent-soft: #e6f4f0;     /* mint tint for backgrounds */
   --danger: #dc2626;          /* red — unchanged */
-
+  --gold: #9A6B00;
+  --purple:#6D28D9;
   --radius: 14px;             /* softer corners */
   --radius-sm: 10px;
   --shadow: 0 1px 3px rgba(30, 42, 51, 0.06);
@@ -33,6 +34,8 @@
   --muted: #8ba8a1;           /* Teal-grey muted text */
   --accent: #14b8a6;          /* Slightly brighter teal for dark mode */
   --accent-hover: #0e9a8a;
+  --gold: #FBBF24;
+  --purple:#A78BFA;
   --accent-soft: #1e3a35;     /* Dark mint */
   --shadow: 0 1px 3px rgba(0,0,0,0.4);
   --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
@@ -656,6 +659,7 @@ a:hover { text-decoration: underline; }
   display: flex;
   flex-direction: column;
   gap: 12px;
+  flex-wrap: wrap;
 }
 .form-section legend {
   font-weight: 600;
@@ -663,7 +667,20 @@ a:hover { text-decoration: underline; }
   font-size: 0.9rem;
   color: var(--accent);
 }
-
+.form-checkbox{width:auto !important;}
+@media (max-width: 599px) {
+  .form-section input,
+  .form-section textarea,
+  .form-section select{ 
+    width: 100% !important;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .form-section > div {
+    flex-direction: column;
+    width: 100%;
+  }
+}
 .form-label {
   display: flex;
   flex-direction: column;
@@ -706,13 +723,33 @@ a:hover { text-decoration: underline; }
   margin-bottom: 8px;
 }
 .repeater-row input,
-.repeater-row textarea {
+.repeater-row textarea,
+.repeater-row select {
   font: inherit;
   padding: 8px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
+  color: var(--text);
 }
+
+.repeater-row div {flex-wrap:wrap}
+@media (max-width: 600px) {
+  .repeater-row input,
+  .repeater-row textarea,
+  .repeater-row select
+  { 
+    width: 100% !important;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .repeater-row > div {
+    flex-direction: column;
+    width: 100%;
+  }
+  .form-section {overflow-x: hidden;}
+}
+
 .add-row {
   background: none;
   border: 1px dashed var(--border);
@@ -1146,8 +1183,8 @@ a:hover { text-decoration: underline; }
    Theme picker — for games with theme variations
    ===================================================== */
 .theme-picker {
-  background: linear-gradient(135deg, #f5f3ff, #ede9fe);
-  border: 1px solid #ddd6fe;
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -1177,7 +1214,7 @@ a:hover { text-decoration: underline; }
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #6d28d9;
+  color: var(--purple);
   font-weight: 600;
   margin-bottom: 4px;
 }
@@ -1192,6 +1229,7 @@ a:hover { text-decoration: underline; }
 .theme-picked-desc {
   font-size: 0.9rem;
   color: var(--muted);
+  white-space: pre-wrap;
 }
 
 .upgrade-panel {
@@ -1214,13 +1252,13 @@ a:hover { text-decoration: underline; }
 
 .theme-picker .btn-small {
   background: var(--surface);
-  color: #6d28d9;
-  border-color: #6d28d9;
+  color: var(--purple);
+  border-color: var(--purple);
 }
 .theme-picker .btn-small:hover {
-  background: #6d28d9;
+  background: var(--purple);
   color: white;
-  border-color: #6d28d9;
+  border-color: var(--purple);
 }
 
 /* =====================================================
@@ -1270,11 +1308,19 @@ a:hover { text-decoration: underline; }
 
 /* Danger / sharing form section — visually distinct from normal fields */
 .form-section-danger {
-  border-color: #fde68a;
-  background: #fffbeb;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-color: var(--gold);
+  background: var(--surface);
 }
 .form-section-danger legend {
-  color: #92400e;
+  color: var(--gold);
 }
 
 /* =====================================================
@@ -2041,4 +2087,8 @@ html {
   color: var(--accent);
   background: var(--surface-alt);
   border-radius: 6px;
+}
+
+.variation-text {
+  white-space: pre-wrap;
 }

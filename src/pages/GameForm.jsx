@@ -598,7 +598,7 @@ useEffect(() => {
             </div>
         )}
 
-        <fieldset className="form-section form-section-danger">
+        <fieldset className=" form-section-danger">
           <legend>Sharing</legend>
           <label className="checkbox-label">
             <input
