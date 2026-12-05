@@ -1,27 +1,43 @@
 import { supabase } from './supabaseClient'
 
 export async function fetchGames() {
-  const { data, error } = await supabase
+  // 1. Read from cache immediately (0ms wait)
+  const cached = localStorage.getItem('vault_games_cache')
+  const cachedData = cached ? JSON.parse(cached) : null
+
+  // 2. Create a background fetch with a strict 3.5-second timeout
+  const fetchPromise = supabase
     .from('games')
     .select('*, categories(name), game_tags(tags(id, name, tag_group))')
     .neq('status', 'archived')
     .order('name', { ascending: true })
-    // If the network fails (offline), try to load from l ocalStorage
-    if (error) {
-      const cached = localStorage.getItem('vault_games_cache')
-      if (cached) {
-        console.log('Offline: loaded games from cache')
-        return { data: JSON.parse(cached), error: null }
-      }
-      return { data: [], error }
-    }
 
-    // If successful, save to localStorage for next time
+  // The timeout race
+  const timeoutPromise = new Promise((_, reject) => 
+    setTimeout(() => reject(new Error('Timeout')), 3500)
+  )
+
+  try {
+    // Wait for either the data or the timeout
+    const { data, error } = await Promise.race([fetchPromise, timeoutPromise])
+    
+    if (error) throw error
+
+    // If successful, save to cache and return fresh data
     if (data) {
       localStorage.setItem('vault_games_cache', JSON.stringify(data))
+      return { data, error: null, fromCache: false }
     }
+  } catch (err) {
+    // If offline or slow, and we have cache, silently return the cache
+    if (cachedData) {
+      return { data: cachedData, error: null, fromCache: true }
+    }
+    // If no cache and no internet, show the error
+    return { data: [], error: err }
+  }
 
-  return { data, error: null }
+  return { data: [], error: new Error('Unknown error') }
 }
 
 // Fetch one game by id, with category name.
@@ -176,7 +192,12 @@ export async function setGameAdaptations(gameId, adaptations) {
 
 // ---------- Fetch a game with ALL its related data ----------
 export async function fetchGameFull(id) {
-  const { data, error } = await supabase
+  // 1. Read specific game from cache instantly
+  const cached = localStorage.getItem(`vault_game_full_${id}`)
+  const cachedData = cached ? JSON.parse(cached) : null
+
+  // 2. Background fetch with 3.5s timeout
+  const fetchPromise = supabase
     .from('games')
     .select(`
       *,
@@ -188,21 +209,26 @@ export async function fetchGameFull(id) {
     .eq('id', id)
     .single()
 
-  if (error) {
-    // Offline fallback: Look in the detailed cache
-    const cached = localStorage.getItem(`vault_game_full_${id}`)
-    if (cached) {
-      console.log('Offline: loaded game detail from cache')
-      return { data: JSON.parse(cached), error: null }
+  const timeoutPromise = new Promise((_, reject) => 
+    setTimeout(() => reject(new Error('Timeout')), 3500)
+  )
+
+  try {
+    const { data, error } = await Promise.race([fetchPromise, timeoutPromise])
+    if (error) throw error
+
+    if (data) {
+      localStorage.setItem(`vault_game_full_${id}`, JSON.stringify(data))
+      return { data, error: null }
     }
+  } catch (err) {
+    if (cachedData) {
+      return { data: cachedData, error: null }
+    }
+    return { data: null, error: err }
   }
 
-  // If online, save this full game to the cache for next time
-  if (data) {
-    localStorage.setItem(`vault_game_full_${id}`, JSON.stringify(data))
-  }
-
-  return { data, error }
+  return { data: null, error: new Error('Unknown error') }
 }
 
 // ---------- Play session + feedback ----------
